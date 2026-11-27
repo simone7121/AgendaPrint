@@ -1,0 +1,6 @@
+# Optional USB provisioning helper; separate from the desktop application.
+pyserial>=3.5,<4
+google-auth-oauthlib>=1.2,<2
+
+# Firmware build toolchain (downloaded locally, not distributed).
+platformio==6.2.0
