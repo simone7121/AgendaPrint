@@ -1,104 +1,64 @@
 # AgendaPrint
 
-![AgendaPrint — Il tuo calendario, su carta](docs/images/cover.png)
+![Illustrazione di AgendaPrint con ESP32-C6 e stampante termica Bluetooth](docs/images/cover.png)
 
-**Il tuo calendario, su carta.** AgendaPrint collega Google Calendar a una stampante
-termica Bluetooth MX10 attraverso una ESP32-C6. Dopo la configurazione iniziale,
-la scheda lavora in autonomia: il computer può restare spento.
+AgendaPrint stampa gli eventi di Google Calendar su una MX10 Bluetooth tramite
+una ESP32-C6. Dopo la configurazione USB, funziona senza tenere acceso il PC.
 
-## Cosa fa
+Puoi programmare l’agenda del mattino, stampare i nuovi eventi aggiunti durante
+la giornata o scegliere un giorno e un evento dalla pagina web locale. Se la
+stampante è spenta, i lavori restano in coda e la scheda riprova a collegarsi.
 
-- Stampa l’agenda giornaliera a un orario e nei giorni della settimana scelti.
-- Controlla il calendario ogni 5 minuti e può stampare i nuovi eventi aggiunti per oggi.
-- Offre una dashboard locale con mini calendario, stampa del giorno o del singolo
-  evento, diagnostica, coda e impostazioni Wi-Fi.
-- Conserva i lavori in attesa nella flash. Se la stampante è spenta, riprova la
-  connessione ogni 30 secondi, senza scadenza.
-- Stampa orario iniziale e finale, titolo, luogo e descrizione. Il layout include
-  badge dell’ora, icone, accenti italiani e testo a capo.
+## Installazione
 
-Google Calendar viene letto in **sola lettura**. Gli eventi vanno aggiunti tramite
-Google Calendar o un altro servizio autorizzato: AgendaPrint non li crea né li modifica.
+Servono una **ESP32-C6-DevKitC-1 con flash da 8 MB**, una **MX10 BLE** compatibile
+con il protocollo Cat Printer `51 78`, Wi-Fi 2,4 GHz e un account Google.
+La configurazione è stata verificata su Windows con Python 3.10+ e un cavo USB dati.
+Altre schede e stampanti non sono state provate.
 
-## Anteprima di stampa
+Segui la [guida di installazione](docs/SETUP.md): comprende ambiente Python,
+indirizzo della stampante, caricamento del firmware e collegamento a Google.
 
-![Agenda dimostrativa con orari, luogo e note](docs/images/receipt-preview.png)
+## Uso
 
-L’anteprima usa dati dimostrativi. Il layout a 384 dot è stato provato su MX10.
+Apri **Apri Dashboard.cmd** per recuperare indirizzo e password della scheda.
+Dalla stessa rete puoi accedere a [agendaprint.local](http://agendaprint.local/)
+o all’IP mostrato dal programma.
 
-## Cosa serve
+La pagina web contiene calendario, stampa manuale, coda, diagnostica e impostazioni.
+L’agenda automatica parte alle **07:00**, tutti i giorni; puoi cambiare orario e giorni.
+Il calendario viene controllato ogni **5 minuti**. La stampa dei nuovi eventi di
+oggi è opzionale: quando la attivi, gli eventi già presenti non vengono ristampati.
 
-| Componente | Supporto verificato |
-| --- | --- |
-| Scheda | ESP32-C6-DevKitC-1 con 8 MB di flash |
-| Stampante | MX10 BLE, protocollo Cat Printer `51 78`, raster 384 dot |
-| Rete | Wi-Fi 2,4 GHz con accesso a Internet |
-| Calendario | Account Google e client OAuth personale di tipo Desktop |
-| Configurazione | PC Windows, Python 3.10+ con Tkinter e cavo USB dati |
+La coda conserva fino a **16 lavori** e ritenta la connessione ogni **30 secondi**.
+Un invio interrotto può ripetere righe già stampate: la MX10 non fornisce una
+conferma di completamento fisico. Google Calendar è usato in sola lettura.
 
-La stampante comunica via Bluetooth LE: non serve collegarla ai GPIO della scheda.
-Altri modelli di stampante o scheda non sono stati verificati.
+## Stampa
 
-## Inizia da qui
+Ogni evento include intervallo orario, titolo, luogo e descrizione, quando presenti.
+Il testo conserva maiuscole, minuscole e accenti italiani e va a capo sulla carta da 384 dot.
 
-Scarica il progetto ed esegui questi comandi dalla sua cartella:
+![Anteprima raster del firmware con due eventi di esempio](docs/images/receipt-preview.png)
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-firmware.txt
-```
-
-1. Trova il MAC della tua MX10 con lo [strumento desktop](docs/DESKTOP.md).
-2. Copia `firmware/src/printer_config.example.h` in
-   `firmware/src/printer_config.local.h` e inserisci il MAC. Il file locale è escluso da Git.
-3. Segui la [guida firmware](firmware/README.md) per compilare e caricare la C6.
-4. Crea il client OAuth seguendo la [guida Google Calendar](docs/GOOGLE_SETUP.md).
-5. Apri **Configura ESP32.cmd**, scegli la porta USB e configura Wi-Fi e consenso Google.
-6. Apri **Apri Dashboard.cmd** per recuperare l’indirizzo e copiare la password di `admin`.
-
-La dashboard è raggiungibile dalla stessa rete su [agendaprint.local](http://agendaprint.local/)
-o tramite l’IP mostrato dalla scheda. Su una nuova configurazione usa DHCP; puoi
-impostare un IP statico dalla pagina. Prenota quell’IP anche nel router.
-
-## Impostazioni iniziali
-
-| Impostazione | Valore predefinito |
-| --- | --- |
-| Calendario | Principale (`primary`) |
-| Fuso orario | Europe/Rome, con ora legale |
-| Agenda automatica | 07:00, tutti i giorni |
-| Controllo eventi | Ogni 5 minuti, regolabile da 5 a 60 |
-| Stampa nuovi eventi | Disattivata, attivabile dalla dashboard |
-| Coda | Fino a 16 lavori persistenti |
-
-Quando attivi la stampa dinamica, gli eventi già presenti diventano la base di
-confronto. Vengono stampati i nuovi eventi di oggi rilevati dopo quella lettura;
-le modifiche a eventi già conosciuti non generano una ristampa.
+Anteprima generata dal firmware con eventi di esempio. Il campione a due eventi
+è stato provato su MX10.
 
 ## Documentazione
 
-- [Firmware, caricamento e comandi USB](firmware/README.md)
-- [Configurazione Google e problemi di autorizzazione](docs/GOOGLE_SETUP.md)
+- [Installazione e configurazione](docs/SETUP.md)
+- [Google Calendar e autorizzazione OAuth](docs/GOOGLE_SETUP.md)
 - [Strumento desktop Windows](docs/DESKTOP.md)
-- [Hardware e prove effettuate](docs/HARDWARE.md)
-- [Protocollo BLE](docs/PROTOCOL.md) · [Layout termico](docs/THERMAL_LAYOUT.md)
-- [Contribuire e verificare le modifiche](CONTRIBUTING.md)
-- [Sicurezza e dati locali](SECURITY.md) · [Changelog](CHANGELOG.md)
-- [Preparare una pubblicazione](docs/PUBLISHING.md) · [Sviluppi futuri](docs/ROADMAP.md)
+- [Hardware e verifiche](docs/HARDWARE.md)
+- [Protocollo e rendering](docs/PROTOCOL.md)
+- [Contribuire](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-## Limiti da conoscere
-
-Il progresso conferma l’invio dei dati, non l’uscita fisica della carta. Un invio
-interrotto o un reset nel momento sbagliato può causare una ristampa parziale o
-completa. Non esiste una conferma di completamento fisico utilizzabile sulla MX10.
-
-La dashboard usa HTTP Basic ed è pensata per una LAN fidata. Non esporla su Internet.
-Le credenziali sulla scheda sono in NVS non cifrata. Le app OAuth Google in modalità
-Testing possono richiedere una nuova autorizzazione dopo 7 giorni: dettagli nella
-guida Google.
+La dashboard usa HTTP Basic ed è destinata a una LAN fidata. Credenziali e coda
+sono memorizzate sulla scheda senza cifratura. Leggi [SECURITY.md](SECURITY.md)
+prima di condividere log o backup.
 
 ## Licenza
 
-Codice originale: [MIT](LICENSE). I font Open Sans inclusi mantengono la licenza
-[Apache-2.0](firmware/assets/fonts/LICENSE.txt), con le relative
-[note](firmware/assets/fonts/NOTICE.txt). Vedi anche [riferimenti e attribuzioni](docs/REFERENCES.md).
+Codice: [MIT](LICENSE). Font Open Sans: [Apache-2.0](firmware/assets/fonts/LICENSE.txt),
+con [attribuzioni](firmware/assets/fonts/NOTICE.txt). Gli altri riferimenti sono
+raccolti in [REFERENCES.md](docs/REFERENCES.md).

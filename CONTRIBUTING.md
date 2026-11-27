@@ -27,7 +27,9 @@ Per creare una copia pubblica priva di configurazioni personali:
 ```
 
 L’archivio creato in `dist/` è una copia del sorgente corrente, non della cronologia.
-Estrailo in una cartella nuova per una verifica pulita. [Procedura di pubblicazione](docs/PUBLISHING.md).
+Estrailo in una cartella nuova per verificare la compilazione senza configurazioni personali.
+I file nuovi devono essere aggiunti a Git prima dell’esportazione. Il pacchetto
+non include credenziali, build, file locali o cronologia Git.
 
 ## Confini del progetto
 
@@ -53,3 +55,17 @@ Mantieni i segreti fuori dai sorgenti, i log nel percorso dati locale e i file d
 configurazione personali esclusi da Git. Aggiorna changelog e documentazione
 quando cambia un comportamento verificato. I font di terze parti conservano
 licenza e attribuzioni proprie.
+
+## Font e anteprime
+
+I font Open Sans inclusi sono input di generazione: il firmware usa solo i glifi
+bitmap in flash. Per rigenerarli e verificare il renderer:
+
+```powershell
+.\.venv\Scripts\python.exe -m tools.build_receipt_fonts
+.\.venv\Scripts\python.exe -m pytest -q tests/test_receipt.py
+```
+
+`firmware/test/receipt_preview.cpp`, compilato con `core.cpp`, `receipt.cpp` e
+`receipt_text.cpp`, esporta PGM usando il renderer reale. Le varianti coprono
+campi assenti, testi lunghi, note con accenti, eventi giornalieri e giorni vuoti.

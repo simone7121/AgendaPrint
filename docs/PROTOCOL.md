@@ -44,3 +44,16 @@ Il progresso misura dati consegnati al trasporto, non carta completata. Nessun A
 fisico noto viene assunto. Un ritentativo dell’intero lavoro può duplicare righe.
 I messaggi AE, batteria e controllo di flusso restano ipotesi. Non vengono applicati
 comandi termici o di velocità hardware non verificati.
+
+## Rendering degli eventi
+
+Il layout usa margini laterali da 18 dot, un badge nero da almeno 86 × 37 dot
+per l’ora iniziale e due icone statiche per luogo e note. I dettagli partono da
+x=46; le righe successive restano allineate al testo. I campi assenti non occupano
+spazio. Date e titoli possono andare a capo.
+
+I glifi proporzionali sono bitmap a 1 bit in flash. Includono minuscole, accenti
+italiani e punteggiatura; i caratteri mancanti hanno un glifo sostitutivo visibile.
+Gli a capo sono calcolati in dot, conservando i paragrafi. Il renderer mantiene
+metadati e piccoli buffer da 48 byte, senza un framebuffer completo.
+Le istruzioni per rigenerare font e anteprime sono in [CONTRIBUTING.md](../CONTRIBUTING.md).

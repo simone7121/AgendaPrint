@@ -1,9 +1,20 @@
-# Firmware ESP32-C6
+# Installare AgendaPrint sulla ESP32-C6
 
 Firmware corrente: **0.4.2**. Target verificato: ESP32-C6-DevKitC-1, flash 8 MB.
 Usa ESP-IDF 5.5, NimBLE e PlatformIO espressif32 6.12.0.
 
-## 1. Scegli la stampante
+## 1. Prepara il PC
+
+Dalla cartella del progetto, con Python 3.10+ e Tkinter installati:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-firmware.txt
+```
+
+## 2. Scegli la stampante
+
+Trova il MAC con una scansione usando lo [strumento desktop](DESKTOP.md).
 
 Il MAC della stampante è una configurazione locale, non un valore condiviso dal progetto.
 
@@ -21,9 +32,9 @@ L’indirizzo mostrato è un esempio. Senza una configurazione valida il firmwar
 si collega a nessuna stampante. `printer_config.local.h` è escluso da Git e dagli
 archivi pubblici. Non cambiare il file di esempio per memorizzare il tuo indirizzo.
 
-## 2. Compila e carica
+## 3. Compila e carica
 
-Dalla radice del progetto, dopo aver installato le dipendenze del README:
+Dalla radice del progetto:
 
 ```powershell
 .\.venv\Scripts\python.exe -m tools.firmware_build
@@ -46,14 +57,15 @@ un backup privato della flash. Non pubblicare backup o immagini di dispositivi g
 configurati: possono contenere credenziali. Una partizione coda non vuota e non
 riconoscibile produce un errore, anziché essere formattata automaticamente.
 
-## 3. Collega Google e Wi-Fi
+## 4. Collega Google e Wi-Fi
 
-Segui [GOOGLE_SETUP.md](../docs/GOOGLE_SETUP.md), poi apri **Configura ESP32.cmd**.
+Segui [guida Google Calendar](GOOGLE_SETUP.md), poi apri **Configura ESP32.cmd**.
 Il programma richiede porta USB, client OAuth Desktop e Wi-Fi 2,4 GHz. Dopo il
 consenso trasferisce la configurazione alla scheda e la riavvia.
 
-Per aprire la dashboard usa **Apri Dashboard.cmd**. La porta predefinita del piccolo
-launcher è COM4; per una porta diversa:
+## 5. Apri la dashboard
+
+Apri **Apri Dashboard.cmd**. Il programma usa COM4; per una porta diversa:
 
 ```powershell
 .\.venv\Scripts\python.exe -m tools.dashboard --port COM7
@@ -66,7 +78,7 @@ Non viene salvata su file dal launcher.
 
 La pagina permette di cambiare Wi-Fi, DHCP e IP statico. Il nome mDNS è
 `agendaprint.local`; se il sistema non lo risolve, usa l’IP mostrato dal dispositivo.
-Non viene imposto un IP privato specifico nel firmware pubblico.
+Alla prima configurazione viene usato DHCP.
 
 Dopo 60 secondi senza Wi-Fi compare la rete protetta **AgendaPrint-Recovery**:
 password uguale a quella della dashboard, pagina `http://192.168.4.1/`.
@@ -120,4 +132,4 @@ Richieste fino a 8192 byte; risposte lette dal PC fino a 256 KB.
 `print_test` usa due appuntamenti dimostrativi; `print` richiede l’agenda di oggi.
 Un’accettazione conferma la coda, non la carta stampata. Le letture stato/firmware
 via notifica non risultano funzionanti sul C6 verificato; la stampa non dipende da
-quelle risposte. [Protocollo](../docs/PROTOCOL.md) · [Layout](../docs/THERMAL_LAYOUT.md).
+quelle risposte. Vedi [hardware](HARDWARE.md) e [protocollo](PROTOCOL.md).

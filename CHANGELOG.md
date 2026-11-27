@@ -1,5 +1,11 @@
 # Changelog
 
+## Documentazione
+
+- Un solo README principale e una guida di installazione in `docs/SETUP.md`.
+- Rimossi slogan ripetuti, roadmap e istruzioni interne di pubblicazione.
+- Note sul rendering raccolte nel protocollo e nella guida per i contributi.
+
 ## 0.4.2
 
 - Layout termico con data grande, conteggio impegni, badge invertito dell’ora,
